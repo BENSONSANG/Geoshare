@@ -1,0 +1,54 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Share Location - GeoShare</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+
+<body>
+    <main class="container">
+        <h1>GeoShare</h1>
+        <h2>Location Sharing Request</h2>
+
+        <p>
+            You have received a request to voluntarily
+            share your current location.
+        </p>
+
+        <p><strong>Request:</strong> {{ label }}</p>
+
+        <div class="notice">
+            Your browser will request permission to access
+            your location. Your coordinates will be sent
+            to the administrator only if you agree and
+            grant permission.
+        </div>
+
+        <label class="consent">
+            <input type="checkbox" id="consent">
+            I understand and voluntarily agree to share
+            my current location.
+        </label>
+
+        <button id="shareButton">
+            Share My Location
+        </button>
+
+        <p id="status" role="status"></p>
+
+        <p class="small">
+            You can decline by closing this page.
+        </p>
+    </main>
+
+    <script>
+        const LOCATION_TOKEN = {{ token | tojson }};
+    </script>
+
+    <script src="/static/js/location.js"></script>
+</body>
+</html>
+

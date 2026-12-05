@@ -1,0 +1,149 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>GeoShare Dashboard</title>
+
+    <link rel="stylesheet"
+        href="/static/css/style.css">
+
+    <link rel="stylesheet"
+        href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+</head>
+
+<body>
+    <main class="dashboard">
+
+        <header>
+            <h1>GeoShare Dashboard</h1>
+            <a href="/logout">Logout</a>
+        </header>
+
+        <section class="panel">
+            <h2>Generate Location Link</h2>
+
+            <form method="POST" action="/create-link">
+                <input
+                    name="label"
+                    placeholder="Enter request description"
+                    maxlength="100"
+                    required
+                >
+
+                <button type="submit">Generate Link</button>
+            </form>
+        </section>
+
+        <section class="panel">
+            <h2>Generated Links</h2>
+
+            {% for item in links %}
+                <div class="record">
+                    <strong>{{ item.label }}</strong>
+
+                    {% if item.active %}
+                        <p>
+                            <a href="{{ url_for(
+                                'share_location',
+                                token=item.token,
+                                _external=True
+                            ) }}">
+                                {{ url_for(
+                                    'share_location',
+                                    token=item.token,
+                                    _external=True
+                                ) }}
+                            </a>
+                        </p>
+
+                        <form method="POST"
+                              action="/deactivate/{{ item.token }}">
+                            <button type="submit">
+                                Deactivate
+                            </button>
+                        </form>
+                    {% else %}
+                        <p>Inactive</p>
+                    {% endif %}
+                </div>
+            {% else %}
+                <p>No links generated yet.</p>
+            {% endfor %}
+        </section>
+
+        <section class="panel">
+            <h2>Shared Locations</h2>
+
+            <div id="map"></div>
+
+            {% for item in locations %}
+                <div class="record">
+                    <strong>{{ item.label }}</strong>
+
+                    <p>
+                        Latitude: {{ item.latitude }}<br>
+                        Longitude: {{ item.longitude }}<br>
+                        Accuracy: {{ item.accuracy }} metres
+                    </p>
+
+                    <p>
+                        Shared: {{ item.shared_at }}
+                    </p>
+
+                    <a target="_blank" rel="noopener"
+                       href="https://www.google.com/maps?q={{ item.latitude }},{{ item.longitude }}">
+                        Open in Google Maps
+                    </a>
+                </div>
+            {% else %}
+                <p>No locations have been shared yet.</p>
+            {% endfor %}
+        </section>
+    </main>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <script>
+        const submittedLocations = {{ locations | tojson }};
+
+        const map = L.map("map").setView([-1.2864, 36.8172], 6);
+
+        L.tileLayer(
+            "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+            {
+                attribution: "&copy; OpenStreetMap contributors"
+            }
+        ).addTo(map);
+
+        const bounds = [];
+
+        submittedLocations.forEach(item => {
+            const lat = Number(item.latitude);
+            const lon = Number(item.longitude);
+
+            if (!Number.isFinite(lat) ||
+                !Number.isFinite(lon)) return;
+
+            L.marker([lat, lon])
+                .addTo(map)
+                .bindPopup(
+                    "Request: " +
+                    String(item.label).replace(/[&<>"']/g, "")
+                        .replace(/&/g, "&amp;")
+                        .replace(/</g, "&lt;")
+                        .replace(/>/g, "&gt;")
+                        .replace(/"/g, "&quot;")
+                        .replace(/'/g, "&#039;")
+                );
+
+            bounds.push([lat, lon]);
+        });
+
+        if (bounds.length) {
+            map.fitBounds(bounds, {padding: [30, 30]});
+        }
+    </script>
+
+</body>
+</html>
+
