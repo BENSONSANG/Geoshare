@@ -17,6 +17,14 @@ load_dotenv()
 app = Flask(__name__)
 app.secret_key = os.getenv("SECRET_KEY")
 
+#The production configuration
+app.config.update(
+    SESSION_COOKIE_SECURE=True,
+    SESSION_COOKIE_HTTPONLY=True,
+    SESSION_COOKIE_SAMESITE="Lax",
+    PERMANENT_SESSION_LIFETIME=1800
+)
+
 client = MongoClient(os.getenv("MONGO_URI"))
 db = client[os.getenv("DATABASE_NAME", "geoshare")]
 
@@ -189,7 +197,9 @@ def deactivate_link(token):
         {"$set": {"active": False}}
     )
     return redirect(url_for("dashboard"))
-
+@app.route("/health")
+def health():
+    return jsonify({"status": "healthy"})
 
 if __name__ == "__main__":
     app.run(debug=True)
